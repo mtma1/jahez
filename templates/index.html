@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيف تحليل البيانات — وزارة التعليم</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --moe-deep-green:   #00573F;
+            --moe-mid-green:    #007A53;
+            --moe-light-green:  #4EA97B;
+            --moe-gold:         #C5A24D;
+            --moe-dark-gold:    #A6832E;
+            --moe-cream:        #F5F0E6;
+            --moe-parchment:    #FAF7F0;
+            --moe-dark:         #1A2A1A;
+            --moe-white:        #FFFFFF;
+            --moe-border:       #D4C9A8;
+            --moe-shadow:       rgba(0, 87, 63, 0.12);
+
+            --font-display:     'Amiri', 'Noto Naskh Arabic', serif;
+            --font-body:        'Tajawal', 'Noto Naskh Arabic', sans-serif;
+            --font-heading:     'Amiri', serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--moe-parchment);
+            color: var(--moe-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.8;
+            direction: rtl;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.008) 3px, rgba(0,0,0,0.008) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--moe-deep-green) 0%, #004530 100%);
+            color: var(--moe-white);
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 20px var(--moe-shadow);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-brand { display: flex; align-items: center; gap: 1rem; }
+
+        .header-emblem {
+            width: 56px; height: 56px;
+            border: 2px solid var(--moe-gold);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(197,162,77,0.1);
+            flex-shrink: 0;
+        }
+
+        .header-emblem svg { width: 28px; height: 28px; fill: var(--moe-gold); }
+
+        .header-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .header-subtitle {
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .header::after {
+            content: "";
+            display: block;
+            height: 3px;
+            background: linear-gradient(90deg, var(--moe-gold) 0%, var(--moe-dark-gold) 50%, var(--moe-gold) 100%);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-card {
+            background: var(--moe-white);
+            border: 1px solid var(--moe-border);
+            border-top: 4px solid var(--moe-deep-green);
+            border-radius: 2px;
+            box-shadow: 0 2px 12px var(--moe-shadow), 0 0 0 1px rgba(212,201,168,0.3);
+            max-width: 620px;
+            width: 100%;
+            padding: 3rem 2.5rem 2.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .upload-card::before, .upload-card::after {
+            content: "✦"; position: absolute; color: var(--moe-gold); font-size: 0.7rem; opacity: 0.6;
+        }
+        .upload-card::before { top: 12px; right: 16px; }
+        .upload-card::after  { top: 12px; left: 16px; }
+
+        .card-icon {
+            width: 76px; height: 76px;
+            margin: 0 auto 1.5rem;
+            border: 2px solid var(--moe-border);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--moe-cream);
+        }
+
+        .card-icon svg { width: 34px; height: 34px; stroke: var(--moe-deep-green); fill: none; }
+
+        .card-heading {
+            font-family: var(--font-heading);
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--moe-deep-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            color: #6B6B5E;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.9;
+        }
+
+        .flash-messages { margin-bottom: 1.5rem; }
+
+        .flash-msg {
+            padding: 0.8rem 1.2rem;
+            border-radius: 2px;
+            font-size: 0.9rem;
+            text-align: right;
+            animation: flashIn 0.3s ease-out;
+        }
+
+        .flash-msg.error   { background: #FFF5F5; border-right: 4px solid #C53030; color: #9B2C2C; }
+        .flash-msg.success { background: #F0FFF4; border-right: 4px solid var(--moe-mid-green); color: var(--moe-deep-green); }
+        .flash-msg.info    { background: #FEFCE8; border-right: 4px solid var(--moe-gold); color: var(--moe-dark-gold); }
+
+        @keyframes flashIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropzone {
+            border: 2px dashed var(--moe-border);
+            border-radius: 4px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: var(--moe-parchment);
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--moe-mid-green);
+            background: rgba(78, 169, 123, 0.06);
+        }
+
+        .dropzone.has-file {
+            border-color: var(--moe-gold);
+            background: rgba(197, 162, 77, 0.06);
+        }
+
+        .dropzone-label { font-size: 1rem; color: #6B6B5E; }
+        .dropzone-label strong { color: var(--moe-deep-green); }
+        .dropzone-hint { font-size: 0.8rem; color: #999; margin-top: 0.5rem; }
+
+        .file-name-display {
+            margin-top: 0.75rem; font-size: 0.88rem;
+            color: var(--moe-deep-green); font-weight: 700; display: none;
+        }
+        .file-name-display.visible { display: block; }
+        .hidden-input { display: none; }
+
+        .submit-btn {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            margin-top: 1.8rem; padding: 0.85rem 2.8rem;
+            font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+            color: var(--moe-white);
+            background: linear-gradient(135deg, var(--moe-deep-green), #004530);
+            border: 1px solid var(--moe-deep-green);
+            border-radius: 2px; cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #004530, var(--moe-deep-green));
+            box-shadow: 0 4px 16px var(--moe-shadow);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .submit-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+
+        .spinner {
+            display: none; width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+            border-radius: 50%; animation: spin 0.6s linear infinite;
+        }
+        .submit-btn.loading .spinner { display: block; }
+        .submit-btn.loading .btn-icon { display: none; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .formats {
+            margin-top: 1.8rem; display: flex; justify-content: center;
+            gap: 0.75rem; flex-wrap: wrap;
+        }
+
+        .format-tag {
+            font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+            padding: 0.3rem 0.75rem; border: 1px solid var(--moe-border);
+            border-radius: 2px; color: #6B6B5E; background: var(--moe-parchment);
+            direction: ltr;
+        }
+
+        .footer {
+            background: var(--moe-deep-green);
+            color: rgba(255,255,255,0.6);
+            text-align: center; padding: 1.2rem 2rem; font-size: 0.8rem;
+            position: relative; z-index: 10;
+        }
+
+        .footer::before {
+            content: ""; display: block; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--moe-gold), transparent);
+            position: absolute; top: 0; left: 0; right: 0;
+        }
+
+        @media (max-width: 640px) {
+            .header-inner { padding: 1rem 1.2rem; }
+            .header-title { font-size: 1.2rem; }
+            .upload-card { padding: 2rem 1.5rem 1.8rem; }
+            .card-heading { font-size: 1.4rem; }
+            .main { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-brand">
+                <div class="header-emblem">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7l-8 4-8-4v-7l8-4.32z"/><path d="M12 6.5v11M7 9l5 2.5L17 9"/></svg>
+                </div>
+                <div>
+                    <div class="header-title">أرشيف تحليل البيانات</div>
+                    <div class="header-subtitle">مكتب السجلات الإحصائية والتصور البياني</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="upload-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <polyline points="9 15 12 12 15 15"/>
+                </svg>
+            </div>
+
+            <h1 class="card-heading">رفع ملف البيانات</h1>
+            <p class="card-desc">
+                قم بتحميل ملف البيانات الخاص بك للتحليل التلقائي.
+                سيقوم النظام بالكشف عن أنواع الأعمدة وإنشاء
+                الرسوم البيانية الإحصائية المناسبة تلقائياً.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash-msg {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-label">
+                        <strong>اضغط لاختيار ملف</strong> أو اسحب الملف وأفلته هنا
+                    </div>
+                    <div class="dropzone-hint">الحد الأقصى لحجم الملف: ٥٠ ميجابايت</div>
+                    <div class="file-name-display" id="fileName"></div>
+                    <input type="file" name="file" id="fileInput" class="hidden-input" accept=".xlsx,.xls,.csv">
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                    <span class="spinner"></span>
+                    <svg class="btn-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 16 12 12 8 16"/>
+                        <line x1="12" y1="12" x2="12" y2="21"/>
+                        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                    </svg>
+                    تحليل البيانات
+                </button>
+            </form>
+
+            <div class="formats">
+                <span class="format-tag">.xlsx</span>
+                <span class="format-tag">.xls</span>
+                <span class="format-tag">.csv</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        أرشيف تحليل البيانات &middot; مكتب السجلات الإحصائية والتصور البياني
+    </footer>
+
+    <script>
+        const dropzone  = document.getElementById("dropzone");
+        const fileInput = document.getElementById("fileInput");
+        const fileName  = document.getElementById("fileName");
+        const submitBtn = document.getElementById("submitBtn");
+        const form      = document.getElementById("uploadForm");
+
+        dropzone.addEventListener("click", () => fileInput.click());
+
+        ["dragenter", "dragover"].forEach(evt => {
+            dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+        });
+        ["dragleave", "drop"].forEach(evt => {
+            dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+        });
+        dropzone.addEventListener("drop", e => {
+            const files = e.dataTransfer.files;
+            if (files.length) { fileInput.files = files; handleFile(files[0]); }
+        });
+
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files.length) handleFile(fileInput.files[0]);
+        });
+
+        function handleFile(file) {
+            const ext = file.name.split(".").pop().toLowerCase();
+            if (!["xlsx", "xls", "csv"].includes(ext)) {
+                fileName.textContent = "⚠ صيغة غير مدعومة. يرجى استخدام .xlsx أو .xls أو .csv";
+                fileName.classList.add("visible");
+                fileName.style.color = "#C53030";
+                dropzone.classList.remove("has-file");
+                submitBtn.disabled = true;
+                return;
+            }
+            fileName.textContent = "📄 " + file.name + "  (" + (file.size / 1024).toFixed(1) + " ك.ب)";
+            fileName.style.color = "";
+            fileName.classList.add("visible");
+            dropzone.classList.add("has-file");
+            submitBtn.disabled = false;
+        }
+
+        form.addEventListener("submit", () => {
+            submitBtn.classList.add("loading");
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

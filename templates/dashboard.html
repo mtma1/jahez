@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير التحليل — {{ filename }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Plotly.js CDN -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <style>
+        :root {
+            --moe-deep-green:   #00573F;
+            --moe-mid-green:    #007A53;
+            --moe-light-green:  #4EA97B;
+            --moe-gold:         #C5A24D;
+            --moe-dark-gold:    #A6832E;
+            --moe-cream:        #F5F0E6;
+            --moe-parchment:    #FAF7F0;
+            --moe-dark:         #1A2A1A;
+            --moe-white:        #FFFFFF;
+            --moe-border:       #D4C9A8;
+            --moe-shadow:       rgba(0, 87, 63, 0.10);
+            --moe-shadow-lg:    rgba(0, 87, 63, 0.15);
+
+            --font-display:     'Amiri', 'Noto Naskh Arabic', serif;
+            --font-body:        'Tajawal', 'Noto Naskh Arabic', sans-serif;
+            --font-heading:     'Amiri', serif;
+            --font-mono:        'IBM Plex Mono', monospace;
+
+            --sidebar-width:    280px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 15px; scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--moe-parchment);
+            color: var(--moe-dark);
+            min-height: 100vh;
+            line-height: 1.7;
+            direction: rtl;
+        }
+
+        body::before {
+            content: "";
+            position: fixed; inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.007) 3px, rgba(0,0,0,0.007) 4px);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* ══════════════ HEADER ══════════════ */
+        .top-header {
+            background: linear-gradient(135deg, var(--moe-deep-green) 0%, #004530 100%);
+            color: var(--moe-white);
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 16px var(--moe-shadow-lg);
+        }
+
+        .top-header-inner {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0.9rem 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+        }
+
+        .top-header-brand { display: flex; align-items: center; gap: 0.8rem; }
+
+        .top-header-emblem {
+            width: 40px; height: 40px;
+            border: 1.5px solid var(--moe-gold);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(197,162,77,0.1);
+            flex-shrink: 0;
+        }
+
+        .top-header-emblem svg { width: 20px; height: 20px; fill: var(--moe-gold); }
+
+        .top-header-title {
+            font-family: var(--font-heading);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .top-header-meta {
+            display: flex; align-items: center; gap: 1.5rem;
+            font-size: 0.8rem; opacity: 0.8;
+        }
+
+        .top-header-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            color: var(--moe-gold); text-decoration: none;
+            font-size: 0.85rem; font-weight: 700;
+            padding: 0.4rem 1rem;
+            border: 1px solid rgba(197,162,77,0.4);
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            background: rgba(197,162,77,0.15);
+            border-color: var(--moe-gold);
+        }
+
+        .back-link svg { width: 14px; height: 14px; stroke: currentColor; fill: none; }
+
+        .top-header::after {
+            content: ""; display: block; height: 3px;
+            background: linear-gradient(90deg, var(--moe-gold) 0%, var(--moe-dark-gold) 50%, var(--moe-gold) 100%);
+        }
+
+        /* ══════════════ LAYOUT ══════════════ */
+        .dashboard-layout {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar-width);
+            flex-shrink: 0;
+            background: var(--moe-white);
+            border-left: 1px solid var(--moe-border);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 70px;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .sidebar-section { padding: 0 1.2rem; margin-bottom: 1.5rem; }
+
+        .sidebar-heading {
+            font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            color: var(--moe-dark-gold);
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--moe-border);
+            margin-bottom: 0.75rem;
+            font-family: var(--font-body);
+        }
+
+        .sidebar-stat {
+            display: flex; justify-content: space-between;
+            padding: 0.4rem 0; font-size: 0.85rem;
+            border-bottom: 1px dotted rgba(212,201,168,0.5);
+        }
+        .sidebar-stat:last-child { border-bottom: none; }
+        .sidebar-stat-label { color: #6B6B5E; }
+        .sidebar-stat-value {
+            font-family: var(--font-mono); font-weight: 500;
+            color: var(--moe-deep-green); direction: ltr;
+        }
+
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav li { margin-bottom: 2px; }
+
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.85rem;
+            color: var(--moe-dark); text-decoration: none;
+            border-right: 3px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: var(--moe-cream);
+            border-right-color: var(--moe-gold);
+            color: var(--moe-deep-green);
+        }
+
+        .nav-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .nav-dot.ts   { background: var(--moe-deep-green); }
+        .nav-dot.bar  { background: var(--moe-gold); }
+        .nav-dot.pie  { background: var(--moe-light-green); }
+        .nav-dot.hist { background: var(--moe-dark-gold); }
+        .nav-dot.heat { background: #8B7355; }
+        .nav-dot.box  { background: var(--moe-mid-green); }
+        .nav-dot.grp  { background: #BDB76B; }
+
+        .col-pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+
+        .col-pill {
+            font-size: 0.7rem; padding: 0.15rem 0.5rem;
+            border-radius: 2px; font-family: var(--font-mono);
+            border: 1px solid; direction: ltr;
+        }
+
+        .col-pill.date     { background: #F0FFF4; border-color: #C6F6D5; color: var(--moe-deep-green); }
+        .col-pill.numeric  { background: #FFFBEB; border-color: #FDE68A; color: var(--moe-dark-gold); }
+        .col-pill.category { background: #F5F0E6; border-color: var(--moe-border); color: #6B6B5E; }
+
+        /* ── Main ── */
+        .main-content { flex: 1; min-width: 0; padding: 2rem; }
+
+        /* ── Summary Cards ── */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--moe-white);
+            border: 1px solid var(--moe-border);
+            border-top: 3px solid var(--moe-deep-green);
+            border-radius: 2px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            box-shadow: 0 1px 4px var(--moe-shadow);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--moe-shadow);
+        }
+
+        .summary-card.gold { border-top-color: var(--moe-gold); }
+
+        .summary-number {
+            font-family: var(--font-mono);
+            font-size: 2rem; font-weight: 700;
+            color: var(--moe-deep-green);
+            line-height: 1.2; direction: ltr;
+        }
+
+        .summary-card.gold .summary-number { color: var(--moe-dark-gold); }
+
+        .summary-label {
+            font-size: 0.78rem;
+            color: #6B6B5E;
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        /* ── Section Headers ── */
+        .section-header {
+            display: flex; align-items: center; gap: 0.8rem;
+            margin: 2.5rem 0 1.2rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--moe-border);
+        }
+
+        .section-header:first-of-type { margin-top: 0; }
+
+        .section-icon {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid var(--moe-border);
+            background: var(--moe-cream);
+        }
+
+        .section-icon svg { width: 16px; height: 16px; stroke: var(--moe-deep-green); fill: none; }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.2rem; font-weight: 700;
+            color: var(--moe-deep-green);
+        }
+
+        .section-count {
+            font-size: 0.72rem;
+            background: var(--moe-deep-green);
+            color: var(--moe-white);
+            padding: 0.15rem 0.6rem;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            direction: ltr;
+        }
+
+        /* ── Chart Grid ── */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .chart-card {
+            background: var(--moe-white);
+            border: 1px solid var(--moe-border);
+            border-radius: 2px;
+            box-shadow: 0 1px 6px var(--moe-shadow);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .chart-card:hover { box-shadow: 0 4px 16px var(--moe-shadow-lg); }
+
+        .chart-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.8rem 1.2rem;
+            border-bottom: 1px solid var(--moe-border);
+            background: linear-gradient(180deg, rgba(245,240,230,0.5), transparent);
+        }
+
+        .chart-card-title { font-size: 0.9rem; font-weight: 700; color: var(--moe-deep-green); }
+
+        .chart-type-badge {
+            font-size: 0.65rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2px;
+            font-family: var(--font-body);
+            font-weight: 600;
+        }
+
+        .badge-time_series  { background: #F0FFF4; color: var(--moe-deep-green); border: 1px solid #C6F6D5; }
+        .badge-bar          { background: #FFFBEB; color: var(--moe-dark-gold); border: 1px solid #FDE68A; }
+        .badge-pie          { background: #F0FFF4; color: var(--moe-mid-green); border: 1px solid #C6F6D5; }
+        .badge-histogram    { background: #FFF5E6; color: #92400E; border: 1px solid #FDE68A; }
+        .badge-heatmap      { background: #F5F0E6; color: #6B6B5E; border: 1px solid var(--moe-border); }
+        .badge-box          { background: #F0FFF4; color: var(--moe-deep-green); border: 1px solid #C6F6D5; }
+        .badge-grouped_bar  { background: #FFFBEB; color: var(--moe-dark-gold); border: 1px solid #FDE68A; }
+
+        .chart-body { padding: 0.5rem; min-height: 370px; }
+        .chart-body .js-plotly-plot { width: 100% !important; }
+
+        .chart-card.full-width { grid-column: 1 / -1; }
+
+        /* ── Data Preview ── */
+        .preview-wrapper {
+            background: var(--moe-white);
+            border: 1px solid var(--moe-border);
+            border-radius: 2px;
+            box-shadow: 0 1px 6px var(--moe-shadow);
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .preview-scroll { overflow-x: auto; max-height: 500px; overflow-y: auto; }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .preview-table thead th {
+            position: sticky; top: 0;
+            background: var(--moe-deep-green);
+            color: var(--moe-white);
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.74rem;
+            white-space: nowrap;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            z-index: 2;
+        }
+
+        .preview-table tbody tr { border-bottom: 1px solid var(--moe-border); transition: background 0.1s; }
+        .preview-table tbody tr:nth-child(even) { background: rgba(245,240,230,0.3); }
+        .preview-table tbody tr:hover { background: rgba(78,169,123,0.06); }
+
+        .preview-table tbody td {
+            padding: 0.45rem 0.8rem;
+            white-space: nowrap;
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-right: 1px solid rgba(212,201,168,0.3);
+        }
+
+        /* ── Footer ── */
+        .dashboard-footer {
+            background: var(--moe-deep-green);
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 1rem 2rem;
+            font-size: 0.75rem;
+            margin-top: 3rem;
+            position: relative;
+        }
+
+        .dashboard-footer::before {
+            content: ""; display: block; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--moe-gold), transparent);
+            position: absolute; top: 0; left: 0; right: 0;
+        }
+
+        .no-charts { text-align: center; padding: 3rem 2rem; color: #6B6B5E; }
+        .no-charts-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+
+        /* ── Mobile Toggle ── */
+        .sidebar-toggle {
+            display: none;
+            position: fixed; bottom: 1.5rem; left: 1.5rem; z-index: 200;
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--moe-deep-green); color: white;
+            border: 2px solid var(--moe-gold);
+            cursor: pointer; font-size: 1.2rem;
+            box-shadow: 0 4px 16px var(--moe-shadow-lg);
+        }
+
+        /* ══════════════ RESPONSIVE ══════════════ */
+        @media (max-width: 1024px) {
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                right: -300px;
+                top: 0; height: 100vh; z-index: 150;
+                transition: right 0.3s ease;
+                box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+                padding-top: 4.5rem;
+                border-left: none;
+                border-right: none;
+            }
+
+            .sidebar.open { right: 0; }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.3); z-index: 140;
+            }
+            .sidebar-overlay.visible { display: block; }
+
+            .main-content { padding: 1.2rem; }
+            .top-header-inner { padding: 0.7rem 1rem; }
+            .top-header-meta { display: none; }
+            .summary-row { grid-template-columns: repeat(2, 1fr); }
+            .chart-grid { grid-template-columns: 1fr; }
+            .chart-body { min-height: 280px; }
+        }
+
+        @media (max-width: 480px) {
+            .summary-row { grid-template-columns: 1fr; }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-card, .summary-card, .preview-wrapper { animation: fadeUp 0.4s ease-out both; }
+        .summary-card:nth-child(2) { animation-delay: 0.05s; }
+        .summary-card:nth-child(3) { animation-delay: 0.1s; }
+        .summary-card:nth-child(4) { animation-delay: 0.15s; }
+        .summary-card:nth-child(5) { animation-delay: 0.2s; }
+        .summary-card:nth-child(6) { animation-delay: 0.25s; }
+    </style>
+</head>
+<body>
+
+    <!-- ══════════ HEADER ══════════ -->
+    <header class="top-header">
+        <div class="top-header-inner">
+            <div class="top-header-brand">
+                <div class="top-header-emblem">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7l-8 4-8-4v-7l8-4.32z"/><path d="M12 6.5v11M7 9l5 2.5L17 9"/></svg>
+                </div>
+                <div class="top-header-title">تقرير التحليل</div>
+            </div>
+
+            <div class="top-header-meta">
+                <span>📄 {{ filename }}</span>
+                <span>🕐 {{ upload_time }}</span>
+                <span>{{ "{:,}".format(summary.rows) }} سجل</span>
+            </div>
+
+            <a href="{{ url_for('index') }}" class="back-link">
+                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+                تحليل جديد
+            </a>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="dashboard-layout">
+
+        <!-- ══════════ SIDEBAR ══════════ -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-section">
+                <div class="sidebar-heading">ملخص الملف</div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">الصفوف</span>
+                    <span class="sidebar-stat-value">{{ "{:,}".format(summary.rows) }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">الأعمدة</span>
+                    <span class="sidebar-stat-value">{{ summary.columns }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">أعمدة رقمية</span>
+                    <span class="sidebar-stat-value">{{ summary.numeric_cols }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">أعمدة تصنيفية</span>
+                    <span class="sidebar-stat-value">{{ summary.category_cols }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">أعمدة تاريخ</span>
+                    <span class="sidebar-stat-value">{{ summary.date_cols }}</span>
+                </div>
+                <div class="sidebar-stat">
+                    <span class="sidebar-stat-label">بيانات مفقودة</span>
+                    <span class="sidebar-stat-value">{{ summary.missing_pct }}%</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-heading">الأعمدة المكتشفة</div>
+                {% if col_types.date %}
+                <div style="margin-bottom: 0.5rem;">
+                    <div style="font-size:0.72rem;color:#6B6B5E;margin-bottom:0.25rem;">تاريخ</div>
+                    <div class="col-pills">
+                        {% for c in col_types.date %}
+                        <span class="col-pill date">{{ c }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if col_types.numeric %}
+                <div style="margin-bottom: 0.5rem;">
+                    <div style="font-size:0.72rem;color:#6B6B5E;margin-bottom:0.25rem;">رقمية</div>
+                    <div class="col-pills">
+                        {% for c in col_types.numeric %}
+                        <span class="col-pill numeric">{{ c }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if col_types.category %}
+                <div style="margin-bottom: 0.5rem;">
+                    <div style="font-size:0.72rem;color:#6B6B5E;margin-bottom:0.25rem;">تصنيفية</div>
+                    <div class="col-pills">
+                        {% for c in col_types.category %}
+                        <span class="col-pill category">{{ c }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-heading">الرسوم البيانية ({{ charts|length }})</div>
+                <ul class="sidebar-nav">
+                    {% for chart in charts %}
+                    <li>
+                        <a href="#chart-{{ loop.index0 }}">
+                            <span class="nav-dot
+                                {% if chart.type == 'time_series' %}ts
+                                {% elif chart.type == 'bar' %}bar
+                                {% elif chart.type == 'pie' %}pie
+                                {% elif chart.type == 'histogram' %}hist
+                                {% elif chart.type == 'heatmap' %}heat
+                                {% elif chart.type == 'box' %}box
+                                {% elif chart.type == 'grouped_bar' %}grp
+                                {% endif %}
+                            "></span>
+                            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ chart.title_ar }}</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                    <li><a href="#data-preview"><span class="nav-dot" style="background:#6B6B5E"></span>معاينة البيانات</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- ══════════ MAIN CONTENT ══════════ -->
+        <main class="main-content">
+
+            <div class="summary-row">
+                <div class="summary-card">
+                    <div class="summary-number">{{ "{:,}".format(summary.rows) }}</div>
+                    <div class="summary-label">إجمالي السجلات</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number">{{ summary.columns }}</div>
+                    <div class="summary-label">الأعمدة</div>
+                </div>
+                <div class="summary-card gold">
+                    <div class="summary-number">{{ summary.numeric_cols }}</div>
+                    <div class="summary-label">حقول رقمية</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number">{{ summary.category_cols }}</div>
+                    <div class="summary-label">حقول تصنيفية</div>
+                </div>
+                <div class="summary-card gold">
+                    <div class="summary-number">{{ summary.date_cols }}</div>
+                    <div class="summary-label">حقول تاريخ</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-number">{{ summary.missing_pct }}%</div>
+                    <div class="summary-label">بيانات مفقودة</div>
+                </div>
+            </div>
+
+            <!-- ── Charts ── -->
+            {% if charts %}
+
+                {% set ns = namespace(current_type='') %}
+
+                {% for chart in charts %}
+
+                    {% if chart.type != ns.current_type %}
+                        {% set ns.current_type = chart.type %}
+                        {% if not loop.first %}</div>{% endif %}
+
+                        {% if chart.type == 'time_series' %}
+                        <div class="section-header" id="section-ts">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                            <div class="section-title">الاتجاهات التاريخية</div>
+                        </div>
+                        {% elif chart.type == 'bar' %}
+                        <div class="section-header" id="section-bar">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="8" x2="9" y2="16"/><line x1="15" y1="11" x2="15" y2="16"/></svg></div>
+                            <div class="section-title">توزيع الفئات</div>
+                        </div>
+                        {% elif chart.type == 'pie' %}
+                        <div class="section-header" id="section-pie">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></div>
+                            <div class="section-title">التحليل النسبي</div>
+                        </div>
+                        {% elif chart.type == 'grouped_bar' %}
+                        <div class="section-header" id="section-grp">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="15" x2="8" y2="9"/><line x1="12" y1="15" x2="12" y2="6"/><line x1="16" y1="15" x2="16" y2="11"/></svg></div>
+                            <div class="section-title">التجميعات التصنيفية</div>
+                        </div>
+                        {% elif chart.type == 'histogram' %}
+                        <div class="section-header" id="section-hist">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1"/><line x1="4" y1="16" x2="20" y2="16"/><rect x="7" y="9" width="3" height="7"/><rect x="14" y="6" width="3" height="10"/></svg></div>
+                            <div class="section-title">التوزيعات الرقمية</div>
+                        </div>
+                        {% elif chart.type == 'heatmap' %}
+                        <div class="section-header" id="section-heat">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="3" height="3"/><rect x="14" y="7" width="3" height="3"/><rect x="7" y="14" width="3" height="3"/><rect x="14" y="14" width="3" height="3"/></svg></div>
+                            <div class="section-title">تحليل الارتباط</div>
+                        </div>
+                        {% elif chart.type == 'box' %}
+                        <div class="section-header" id="section-box">
+                            <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="21"/><rect x="8" y="8" width="8" height="8"/></svg></div>
+                            <div class="section-title">التوزيع الإحصائي</div>
+                        </div>
+                        {% endif %}
+
+                        <div class="chart-grid">
+                    {% endif %}
+
+                    <div class="chart-card {% if chart.type in ['heatmap', 'box'] %}full-width{% endif %}" id="chart-{{ loop.index0 }}">
+                        <div class="chart-card-header">
+                            <div class="chart-card-title">{{ chart.title_ar }}</div>
+                            <span class="chart-type-badge badge-{{ chart.type }}">{{ chart.type_ar }}</span>
+                        </div>
+                        <div class="chart-body" id="plotly-{{ loop.index0 }}"></div>
+                    </div>
+
+                    {% if loop.last %}</div>{% endif %}
+
+                {% endfor %}
+
+            {% else %}
+                <div class="no-charts">
+                    <div class="no-charts-icon">📊</div>
+                    <p>لا يمكن إنشاء رسوم بيانية من البيانات المرفوعة.</p>
+                    <p style="font-size:0.85rem;margin-top:0.5rem;">قد يحتوي الملف على نصوص فقط أو أنواع بيانات غير مدعومة.</p>
+                </div>
+            {% endif %}
+
+            <!-- ── Data Preview ── -->
+            <div class="section-header" id="data-preview">
+                <div class="section-icon"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg></div>
+                <div class="section-title">معاينة البيانات</div>
+                <span class="section-count">أول ٥٠ صف</span>
+            </div>
+
+            <div class="preview-wrapper">
+                <div class="preview-scroll">
+                    {{ preview_html | safe }}
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer class="dashboard-footer">
+        تم إنشاء التحليل في {{ upload_time }} &middot; أرشيف تحليل البيانات &middot; مكتب السجلات الإحصائية والتصور البياني
+    </footer>
+
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="القائمة الجانبية">☰</button>
+
+    <script>
+        const chartData = [
+            {% for chart in charts %}
+            { idx: {{ loop.index0 }}, data: {{ chart.json | safe }} },
+            {% endfor %}
+        ];
+
+        const plotlyConfig = {
+            responsive: true,
+            displayModeBar: true,
+            modeBarButtonsToRemove: ['lasso2d', 'select2d'],
+            displaylogo: false,
+        };
+
+        chartData.forEach(item => {
+            const el = document.getElementById('plotly-' + item.idx);
+            if (el && item.data) {
+                Plotly.newPlot(el, item.data.data, item.data.layout, plotlyConfig);
+            }
+        });
+
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                chartData.forEach(item => {
+                    const el = document.getElementById('plotly-' + item.idx);
+                    if (el) Plotly.Plots.resize(el);
+                });
+            }, 200);
+        });
+
+        const sidebar = document.getElementById('sidebar');
+        const toggle  = document.getElementById('sidebarToggle');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        toggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('visible');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('visible');
+        });
+
+        document.querySelectorAll('.sidebar-nav a').forEach(a => {
+            a.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('visible');
+                }
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(anchor.getAttribute('href'));
+                if (target) {
+                    const y = target.getBoundingClientRect().top + window.pageYOffset - 80;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
